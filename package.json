@@ -1,0 +1,127 @@
+{
+  "name": "chess-game-platform",
+  "version": "1.0.0",
+  "description": "Multi-player chess game with ELO rating system",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:api\" \"npm run dev:game\" \"npm run dev:ws\" \"npm run dev:auth\" \"npm run dev:frontend\"",
+    "dev:api": "cd services/api && npm run dev",
+    "dev:game": "cd services/game && npm run dev",
+    "dev:ws": "cd services/websocket && npm run dev",
+    "dev:auth": "cd services/auth && npm run dev",
+    "dev:frontend": "cd frontend && npm start",
+    "build": "npm run build:frontend && npm run build:services",
+    "build:frontend": "cd frontend && npm run build",
+    "build:services": "npm run build:api && npm run build:game && npm run build:ws && npm run build:auth",
+    "build:api": "cd services/api && npm run build",
+    "build:game": "cd services/game && npm run build",
+    "build:ws": "cd services/websocket && npm run build",
+    "build:auth": "cd services/auth && npm run build",
+    "test": "npm run test:services && npm run test:frontend",
+    "test:services": "npm run test:api && npm run test:game && npm run test:ws && npm run test:auth",
+    "test:api": "cd services/api && npm test",
+    "test:game": "cd services/game && npm test",
+    "test:ws": "cd services/websocket && npm test",
+    "test:auth": "cd services/auth && npm test",
+    "test:frontend": "cd frontend && npm test",
+    "test:watch": "npm run test:services -- --watch && npm run test:frontend -- --watch",
+    "test:coverage": "npm run test:services -- --coverage && npm run test:frontend -- --coverage",
+    "lint": "npm run lint:services && npm run lint:frontend",
+    "lint:services": "npm run lint:api && npm run lint:game && npm run lint:ws && npm run lint:auth",
+    "lint:api": "cd services/api && npm run lint",
+    "lint:game": "cd services/game && npm run lint",
+    "lint:ws": "cd services/websocket && npm run lint",
+    "lint:auth": "cd services/auth && npm run lint",
+    "lint:frontend": "cd frontend && npm run lint",
+    "lint:fix": "npm run lint:services -- --fix && npm run lint:frontend -- --fix",
+    "docker:up": "docker-compose -f docker-compose.local.yml up -d",
+    "docker:down": "docker-compose -f docker-compose.local.yml down",
+    "docker:logs": "docker-compose -f docker-compose.local.yml logs -f",
+    "docker:clean": "docker-compose -f docker-compose.local.yml down -v --remove-orphans",
+    "setup:local": "npm install && npm run docker:up && sleep 10 && npm run setup:db",
+    "setup:db": "cd database && npm run migrate && npm run seed",
+    "setup:all": "npm run setup:local && npm run dev",
+    "migrate": "cd database && npm run migrate",
+    "seed": "cd database && npm run seed",
+    "reset:db": "cd database && npm run reset",
+    "start:prod": "npm run build && npm run start:services",
+    "start:services": "concurrently \"npm run start:api\" \"npm run start:game\" \"npm run start:ws\" \"npm run start:auth\"",
+    "start:api": "cd services/api && npm start",
+    "start:game": "cd services/game && npm start",
+    "start:ws": "cd services/websocket && npm start",
+    "start:auth": "cd services/auth && npm start",
+    "deploy:staging": "npm run build && npm run deploy:staging:services",
+    "deploy:production": "npm run build && npm run deploy:production:services",
+    "deploy:staging:services": "npm run deploy:staging:api && npm run deploy:staging:game && npm run deploy:staging:ws && npm run deploy:staging:auth",
+    "deploy:production:services": "npm run deploy:production:api && npm run deploy:production:game && npm run deploy:production:ws && npm run deploy:production:auth",
+    "deploy:staging:api": "cd services/api && npm run deploy:staging",
+    "deploy:staging:game": "cd services/game && npm run deploy:staging",
+    "deploy:staging:ws": "cd services/websocket && npm run deploy:staging",
+    "deploy:staging:auth": "cd services/auth && npm run deploy:staging",
+    "deploy:production:api": "cd services/api && npm run deploy:production",
+    "deploy:production:game": "cd services/game && npm run deploy:production",
+    "deploy:production:ws": "cd services/websocket && npm run deploy:production",
+    "deploy:production:auth": "cd services/auth && npm run deploy:production",
+    "health:check": "curl -f http://localhost:8080/health && curl -f http://localhost:8081/health && curl -f http://localhost:8082/health && curl -f http://localhost:8083/health",
+    "logs:api": "cd services/api && npm run logs",
+    "logs:game": "cd services/game && npm run logs",
+    "logs:ws": "cd services/websocket && npm run logs",
+    "logs:auth": "cd services/auth && npm run logs",
+    "monitor:local": "npm run docker:logs",
+    "clean": "npm run clean:build && npm run clean:deps",
+    "clean:build": "rm -rf services/*/dist frontend/build",
+    "clean:deps": "rm -rf services/*/node_modules frontend/node_modules node_modules",
+    "postinstall": "npm run install:services && npm run install:frontend",
+    "install:services": "cd services/api && npm install && cd ../game && npm install && cd ../websocket && npm install && cd ../auth && npm install",
+    "install:frontend": "cd frontend && npm install"
+  },
+  "keywords": [
+    "chess",
+    "multiplayer",
+    "elo",
+    "rating",
+    "game",
+    "websocket",
+    "react",
+    "nodejs",
+    "typescript"
+  ],
+  "author": "Chess Game Team",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "husky": "^8.0.3",
+    "lint-staged": "^15.2.0",
+    "prettier": "^3.1.0",
+    "eslint": "^8.55.0",
+    "@typescript-eslint/eslint-plugin": "^6.14.0",
+    "@typescript-eslint/parser": "^6.14.0"
+  },
+  "husky": {
+    "hooks": {
+      "pre-commit": "lint-staged",
+      "pre-push": "npm test"
+    }
+  },
+  "lint-staged": {
+    "*.{js,ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md}": [
+      "prettier --write"
+    ]
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/chess-game-platform.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/chess-game-platform/issues"
+  },
+  "homepage": "https://github.com/your-org/chess-game-platform#readme"
+}
